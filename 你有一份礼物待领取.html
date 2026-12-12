@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你有一份礼物待领取</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+      background-color: #020617;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: #fbbf24;
+      color: #020617;
+    }
+
+    .main-wrap {
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      background: radial-gradient(ellipse at top, rgba(30, 27, 75, 0.65), #020617 70%);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 448px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #1e293b;
+      border-radius: 24px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(30, 27, 75, 0.45);
+    }
+
+    .card-finale {
+      background: rgba(15, 23, 42, 0.96);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 32px;
+      }
+    }
+
+    .gift-icon {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fbbf24, #f43f5e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      box-shadow: 0 10px 25px rgba(245, 158, 11, 0.22);
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .badge-amber {
+      background: rgba(251, 191, 36, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .badge-rose {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      font-weight: 700;
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.38;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .title {
+        font-size: 24px;
+      }
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    .finale-emoji {
+      font-size: 48px;
+      margin-bottom: 14px;
+      line-height: 1;
+    }
+
+    .finale-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      background: rgba(30, 41, 59, 0.72);
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(51, 65, 85, 0.7);
+    }
+
+    @media (min-width: 640px) {
+      .finale-desc {
+        font-size: 15px;
+      }
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #fbbf24, #f97316);
+      color: #020617;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(249, 115, 22, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-replay {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: #fbbf24;
+      color: #020617;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-replay:hover {
+      background: #fcd34d;
+    }
+
+    .foot-note {
+      margin-top: 16px;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    /* 弹窗遮罩 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 384px;
+      background: #0f172a;
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      border-radius: 16px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      padding: 20px;
+      position: relative;
+    }
+
+    @media (min-width: 640px) {
+      .modal-box {
+        padding: 24px;
+      }
+    }
+
+    .modal-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    .step-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .trick-hint {
+      color: rgba(251, 191, 36, 0.92);
+      font-weight: 500;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.38;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+
+    .loading-wrap {
+      margin-bottom: 20px;
+    }
+
+    .loading-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .loading-pct {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #fcd34d;
+    }
+
+    .loading-track {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .loading-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #f43f5e);
+      transition: width 0.15s ease;
+    }
+
+    .dodge-joke {
+      font-size: 12px;
+      color: #fb7185;
+      margin-bottom: 12px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      min-height: 44px;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid #334155;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-cancel:hover {
+      background: #334155;
+    }
+
+    .btn-confirm {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 12px;
+      background: #fbbf24;
+      color: #020617;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.22);
+      transition: background 0.15s ease;
+    }
+
+    .btn-confirm:hover:not(:disabled) {
+      background: #fcd34d;
+    }
+
+    .btn-confirm:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.86) translateY(12px); }
+      70% { transform: scale(1.02) translateY(-2px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confettiCanvas" class="hidden"></canvas>
+
+  <main class="main-wrap">
+
+    <!-- 诱饵首页 -->
+    <div id="baitCard" class="card animate-pop">
+      <div class="gift-icon">🎁</div>
+      <span class="badge badge-amber">专属定向通知</span>
+      <h1 id="baitTitleDisplay" class="title"></h1>
+      <p id="baitSubtitleDisplay" class="subtitle"></p>
+      <button id="btnStartPrank" type="button" class="btn-primary"></button>
+      <p class="foot-note">已有 9,999+ 位被你坑过的队友在线围观</p>
+    </div>
+
+    <!-- 最终揭晓彩蛋页 -->
+    <div id="finaleCard" class="card card-finale animate-pop hidden">
+      <div class="finale-emoji">🤡</div>
+      <span id="finaleBadgeDisplay" class="badge badge-rose"></span>
+      <h2 id="finaleTitleDisplay" class="title"></h2>
+      <p id="finaleDescDisplay" class="finale-desc"></p>
+      <button id="btnReplay" type="button" class="btn-replay">
+        🔄 不服？再点一次
+      </button>
+    </div>
+
+    <!-- 套娃弹窗遮罩层 -->
+    <div id="modalOverlay" class="modal-overlay hidden">
+      <div id="modalBox" class="modal-box animate-pop">
+        <div class="modal-meta">
+          <span id="modalStepBadge" class="step-badge"></span>
+          <span id="modalTrickHint" class="trick-hint"></span>
+        </div>
+
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <p id="modalDesc" class="modal-desc"></p>
+
+        <!-- 假加载条 -->
+        <div id="fakeLoadingWrap" class="loading-wrap hidden">
+          <div class="loading-row">
+            <span id="fakeLoadingStatus">正在读取战绩...</span>
+            <span id="fakeLoadingPct" class="loading-pct">0%</span>
+          </div>
+          <div class="loading-track">
+            <div id="fakeLoadingBar" class="loading-bar"></div>
+          </div>
+        </div>
+
+        <!-- 逃跑次数吐槽 -->
+        <p id="dodgeJoke" class="dodge-joke hidden"></p>
+
+        <!-- 按钮组 -->
+        <div id="modalBtnGroup" class="btn-group">
+          <button id="btnModalCancel" type="button" class="btn-cancel"></button>
+          <button id="btnModalConfirm" type="button" class="btn-confirm"></button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    (function () {
+      const CONFIG = {
+        friendName: '武伟佳',
+        baitTitle: '🏆 王者荣耀「巅峰赛隐藏国标」定向补发通知',
+        baitSubtitle: '系统检测到召唤师【{name}】本赛季慷慨向敌方刺客捐献了 99% 的经济，特此颁发「峡谷慈善大使」神秘大礼包！',
+        baitBtn: '立即领取国标与荣耀典藏',
+        finaleBadge: '🤡 峡谷认证：人形移动提款机',
+        finaleTitle: '🎉 恭喜 {name}！成功解锁「永恒钻石守门员」称号',
+        finaleDesc: '哪来的国标和典藏，纯属做梦！就你这 0-8 开局还敢狂点“集合准备团战”的勇气，对面五个都想给你送锦旗。别点屏幕了，赶紧去训练营补补兵吧，下把双排带你躺赢（前提是你别送）！',
+        stages: [
+          {
+            title: '高危对局核验',
+            desc: '系统检测到当前操作人为【{name}】。请问你现在确定没有在打排位吗？如果有，建议先向四个队友磕一个再继续点。',
+            confirmText: '没在坑人，继续',
+            cancelText: '确实在掉分',
+            trick: 'normal'
+          },
+          {
+            title: '操作习惯灵魂拷问',
+            desc: '据峡谷大数据统计，{name} 每次玩输出都能精准把闪现交进对面五个大汉怀里，人称“泉水指挥官”。这操作真是你手打的？',
+            confirmText: '是我，这叫战术诱饵',
+            cancelText: '不是，猫踩的键盘',
+            trick: 'runaway_cancel'
+          },
+          {
+            title: '正在扫描你的真实战绩含金量',
+            desc: '正在调取 {name} 的历史高光：0-11 战绩、金牌送人头、万年不看小地图……服务器 CPU 快被你菜冒烟了。',
+            confirmText: '少废话，快发国标！',
+            cancelText: '别扫了太丢人',
+            trick: 'fake_loading'
+          },
+          {
+            title: '尊严二选一',
+            desc: '领奖前请诚实回答：{name} 打王者到底是因为手脚不协调，还是每次开局前都在手机屏幕上涂了猪油？',
+            confirmText: '承认自己菜，继续领',
+            cancelText: '我明明是绝世高手',
+            trick: 'swap_buttons'
+          },
+          {
+            title: '最后一次挽留（队友求你了）',
+            desc: '系统刚收到你好友发来的联名血书：“求求 {name} 别单排了，去打人机吧，人机也需要关爱。”你确定还要强行领奖？',
+            confirmText: '我就头铁，点开！',
+            cancelText: '我去打人机',
+            trick: 'runaway_cancel'
+          }
+        ]
+      };
+
+      const DODGE_JOKES = [
+        '想点取消？跟你的补刀一样，根本点不中 😜',
+        '菜就多练，点个按钮都跟不上闪现！',
+        '取消按钮已开启名刀司命，打不着 ⚡',
+        '别追了，你的手速只配点隔壁那个黄色按钮！',
+        '这按钮走位比你在峡谷里扭技能还风骚 🏃'
+      ];
+
+      let currentStep = -1;
+      let dodgeCount = 0;
+      let loadingTimer = null;
+      let confettiFrame = null;
+      let audioCtx = null;
+
+      const baitCard = document.getElementById('baitCard');
+      const finaleCard = document.getElementById('finaleCard');
+      const baitTitleDisplay = document.getElementById('baitTitleDisplay');
+      const baitSubtitleDisplay = document.getElementById('baitSubtitleDisplay');
+      const btnStartPrank = document.getElementById('btnStartPrank');
+
+      const finaleBadgeDisplay = document.getElementById('finaleBadgeDisplay');
+      const finaleTitleDisplay = document.getElementById('finaleTitleDisplay');
+      const finaleDescDisplay = document.getElementById('finaleDescDisplay');
+      const btnReplay = document.getElementById('btnReplay');
+
+      const modalOverlay = document.getElementById('modalOverlay');
+      const modalBox = document.getElementById('modalBox');
+      const modalStepBadge = document.getElementById('modalStepBadge');
+      const modalTrickHint = document.getElementById('modalTrickHint');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const fakeLoadingWrap = document.getElementById('fakeLoadingWrap');
+      const fakeLoadingStatus = document.getElementById('fakeLoadingStatus');
+      const fakeLoadingPct = document.getElementById('fakeLoadingPct');
+      const fakeLoadingBar = document.getElementById('fakeLoadingBar');
+      const dodgeJoke = document.getElementById('dodgeJoke');
+      const btnModalCancel = document.getElementById('btnModalCancel');
+      const btnModalConfirm = document.getElementById('btnModalConfirm');
+      const confettiCanvas = document.getElementById('confettiCanvas');
+
+      function fmtText(str) {
+        return String(str || '').replace(/\{name\}/g, CONFIG.friendName);
+      }
+
+      function playBeep(type) {
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === 'pop') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          } else if (type === 'dodge') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(190, now + 0.12);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          } else if (type === 'tada') {
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.type = 'triangle';
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.frequency.setValueAtTime(freq, now + idx * 0.07);
+              g.gain.setValueAtTime(0.1, now + idx * 0.07);
+              g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.28);
+              o.start(now + idx * 0.07);
+              o.stop(now + idx * 0.07 + 0.3);
+            });
+          }
+        } catch (e) {}
+      }
+
+      // 纯本地 Canvas 礼花特效（零外部网络依赖）
+      function launchConfetti() {
+        cancelAnimationFrame(confettiFrame);
+        confettiCanvas.classList.remove('hidden');
+        const ctx = confettiCanvas.getContext('2d');
+        const w = (confettiCanvas.width = window.innerWidth);
+        const h = (confettiCanvas.height = window.innerHeight);
+        const colors = ['#fbbf24', '#f43f5e', '#38bdf8', '#34d399', '#a78bfa'];
+        const particles = Array.from({ length: 85 }, () => ({
+          x: w * 0.5 + (Math.random() - 0.5) * 120,
+          y: h * 0.55,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 14 - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25,
+          life: 1
+        }));
+
+        function tick() {
+          ctx.clearRect(0, 0, w, h);
+          let alive = false;
+          particles.forEach((p) => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.38;
+            p.vx *= 0.99;
+            p.rot += p.vrot;
+            p.life -= 0.012;
+            if (p.life > 0 && p.y < h + 30) {
+              alive = true;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, p.life);
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+              ctx.restore();
+            }
+          });
+          if (alive) {
+            confettiFrame = requestAnimationFrame(tick);
+          } else {
+            ctx.clearRect(0, 0, w, h);
+            confettiCanvas.classList.add('hidden');
+          }
+        }
+        confettiFrame = requestAnimationFrame(tick);
+      }
+
+      function resetPrankToBait() {
+        clearInterval(loadingTimer);
+        cancelAnimationFrame(confettiFrame);
+        confettiCanvas.classList.add('hidden');
+        currentStep = -1;
+        dodgeCount = 0;
+        modalOverlay.classList.add('hidden');
+        finaleCard.classList.add('hidden');
+        baitCard.classList.remove('hidden');
+
+        baitTitleDisplay.textContent = fmtText(CONFIG.baitTitle);
+        baitSubtitleDisplay.textContent = fmtText(CONFIG.baitSubtitle);
+        btnStartPrank.textContent = fmtText(CONFIG.baitBtn);
+      }
+
+      function resetButtonPositions() {
+        btnModalCancel.style.position = '';
+        btnModalCancel.style.transform = '';
+        btnModalCancel.style.zIndex = '';
+        btnModalConfirm.style.order = '';
+        btnModalCancel.style.order = '';
+      }
+
+      function renderStageModal(stepIdx) {
+        clearInterval(loadingTimer);
+        dodgeCount = 0;
+        dodgeJoke.classList.add('hidden');
+        resetButtonPositions();
+
+        const stage = CONFIG.stages[stepIdx];
+        if (!stage) {
+          showFinale();
+          return;
+        }
+
+        modalOverlay.classList.remove('hidden');
+        modalBox.classList.remove('animate-pop');
+        void modalBox.offsetWidth;
+        modalBox.classList.add('animate-pop');
+
+        modalStepBadge.textContent = `确认步骤 ${stepIdx + 1} / ${CONFIG.stages.length}`;
+        modalTitle.textContent = fmtText(stage.title);
+        modalDesc.textContent = fmtText(stage.desc);
+        btnModalConfirm.textContent = fmtText(stage.confirmText);
+        btnModalCancel.textContent = fmtText(stage.cancelText);
+        btnModalConfirm.disabled = false;
+
+        if (stage.trick === 'runaway_cancel') {
+          modalTrickHint.textContent = '✨ 请慎重选择';
+          fakeLoadingWrap.classList.add('hidden');
+        } else if (stage.trick === 'swap_buttons') {
+          modalTrickHint.textContent = '👀 看准再点';
+          fakeLoadingWrap.classList.add('hidden');
+        } else if (stage.trick === 'fake_loading') {
+          modalTrickHint.textContent = '⏳ 正在检测';
+          startFakeLoading();
+        } else {
+          modalTrickHint.textContent = '🔒 安全确认';
+          fakeLoadingWrap.classList.add('hidden');
+        }
+      }
+
+      function startFakeLoading() {
+        fakeLoadingWrap.classList.remove('hidden');
+        btnModalConfirm.disabled = true;
+
+        let pct = 0;
+        fakeLoadingBar.style.width = '0%';
+        fakeLoadingPct.textContent = '0%';
+        fakeLoadingStatus.textContent = `正在统计 ${CONFIG.friendName} 送了多少个人头...`;
+
+        loadingTimer = setInterval(() => {
+          if (pct < 92) {
+            pct += Math.floor(Math.random() * 14) + 6;
+            if (pct > 92) pct = 92;
+            fakeLoadingBar.style.width = pct + '%';
+            fakeLoadingPct.textContent = pct + '%';
+          } else if (pct < 99) {
+            pct = 99;
+            fakeLoadingBar.style.width = '99%';
+            fakeLoadingPct.textContent = '99.9%';
+            fakeLoadingStatus.textContent = '战绩太菜导致系统自闭…勉强加载成功！';
+          } else {
+            clearInterval(loadingTimer);
+            fakeLoadingBar.style.width = '100%';
+            fakeLoadingPct.textContent = '100%';
+            btnModalConfirm.disabled = false;
+            playBeep('pop');
+          }
+        }, 220);
+      }
+
+      function dodgeCancelButton() {
+        const stage = CONFIG.stages[currentStep];
+        if (!stage || stage.trick !== 'runaway_cancel') return;
+
+        playBeep('dodge');
+        dodgeCount++;
+        const maxX = Math.min(130, window.innerWidth * 0.28);
+        const maxY = 95;
+        const rx = Math.round((Math.random() * 2 - 1) * maxX);
+        const ry = Math.round((Math.random() * 2 - 1) * maxY);
+
+        btnModalCancel.style.position = 'relative';
+        btnModalCancel.style.zIndex = '20';
+        btnModalCancel.style.transform = `translate(${rx}px, ${ry}px) scale(${Math.max(0.72, 1 - dodgeCount * 0.04)})`;
+
+        dodgeJoke.textContent = DODGE_JOKES[(dodgeCount - 1) % DODGE_JOKES.length];
+        dodgeJoke.classList.remove('hidden');
+      }
+
+      function handleCancelClick() {
+        const stage = CONFIG.stages[currentStep];
+        if (!stage) return;
+
+        if (stage.trick === 'runaway_cancel') {
+          dodgeCancelButton();
+          return;
+        }
+        playBeep('dodge');
+        modalBox.classList.remove('animate-shake');
+        void modalBox.offsetWidth;
+        modalBox.classList.add('animate-shake');
+        dodgeJoke.textContent = '拒绝无效！都已经点进来了，必须看看最后是什么 👀';
+        dodgeJoke.classList.remove('hidden');
+      }
+
+      function handleConfirmClick() {
+        if (btnModalConfirm.disabled) return;
+        playBeep('pop');
+        currentStep++;
+        if (currentStep >= CONFIG.stages.length) {
+          showFinale();
+        } else {
+          renderStageModal(currentStep);
+        }
+      }
+
+      function showFinale() {
+        clearInterval(loadingTimer);
+        modalOverlay.classList.add('hidden');
+        baitCard.classList.add('hidden');
+        finaleCard.classList.remove('hidden');
+
+        finaleBadgeDisplay.textContent = fmtText(CONFIG.finaleBadge);
+        finaleTitleDisplay.textContent = fmtText(CONFIG.finaleTitle);
+        finaleDescDisplay.textContent = fmtText(CONFIG.finaleDesc);
+
+        playBeep('tada');
+        launchConfetti();
+      }
+
+      btnStartPrank.addEventListener('click', () => {
+        playBeep('pop');
+        currentStep = 0;
+        renderStageModal(0);
+      });
+
+      btnModalConfirm.addEventListener('click', handleConfirmClick);
+      btnModalCancel.addEventListener('click', handleCancelClick);
+
+      btnModalCancel.addEventListener('mouseenter', () => {
+        const stage = CONFIG.stages[currentStep];
+        if (stage && stage.trick === 'runaway_cancel') {
+          dodgeCancelButton();
+        } else if (stage && stage.trick === 'swap_buttons') {
+          playBeep('dodge');
+          const curOrder = btnModalCancel.style.order;
+          if (curOrder === '2') {
+            btnModalCancel.style.order = '1';
+            btnModalConfirm.style.order = '2';
+          } else {
+            btnModalCancel.style.order = '2';
+            btnModalConfirm.style.order = '1';
+          }
+        }
+      });
+
+      btnModalCancel.addEventListener('touchstart', (e) => {
+        const stage = CONFIG.stages[currentStep];
+        if (stage && stage.trick === 'runaway_cancel') {
+          e.preventDefault();
+          dodgeCancelButton();
+        }
+      }, { passive: false });
+
+      btnReplay.addEventListener('click', () => {
+        playBeep('pop');
+        resetPrankToBait();
+      });
+
+      resetPrankToBait();
+    })();
+  </script>
+</body>
+</html>
